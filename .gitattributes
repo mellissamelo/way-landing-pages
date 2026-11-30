@@ -1,0 +1,4 @@
+# Mantém as quebras de linha iguais em Windows e Mac (evita "mudanças" falsas)
+* text=auto eol=lf
+*.jpg binary
+*.png binary
