@@ -32,15 +32,15 @@ SEP = chr(10)
 
 
 def entregas(itens):
-    """Paradas do caminho: a linha dourada passa pelo número e o cartão aparece quando ela chega."""
+    """Itens da linha do tempo: cada frente tem uma bolinha na linha central, que acende quando a linha chega nela."""
     out = []
     for n, (t, p) in enumerate(itens, 1):
         lado = "left" if n % 2 else "right"
         partes = [
-            f'{I}  <article class="stop stop--{lado}">',
-            f'{I}    <span class="stop__node">Frente {n:02d}</span>',
-            f'{I}    <div class="stop__card">',
-            f'{I}      <span class="stop__label">Frente {n:02d}</span>',
+            f'{I}  <article class="tl-item tl-item--{lado}">',
+            f'{I}    <span class="tl-item__dot" aria-hidden="true"></span>',
+            f'{I}    <div class="tl-item__card">',
+            f'{I}      <span class="tl-item__label">Frente {n:02d}</span>',
             f"{I}      <h3>{t}</h3>",
             f"{I}      <p>{p}</p>",
             f"{I}    </div>",

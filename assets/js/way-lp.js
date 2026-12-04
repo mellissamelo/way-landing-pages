@@ -154,161 +154,46 @@
   function cena(el, fn) { if (el) cenas.push({ el: el, fn: fn }); }
   var desktop = window.matchMedia("(min-width: 981px)");
 
-  /* Entregas: "tubo" dourado serpenteia pela seção, desenhado pela rolagem.
-     Nos laços o tubo cruza por cima de si mesmo, com sombra só sobre o trecho de baixo. */
-  document.querySelectorAll("[data-journey]").forEach(function (box) {
-    var NS = "http://www.w3.org/2000/svg";
-    var svg = box.querySelector(".journey__svg");
-    var road = box.querySelector(".journey__road");
-    var stops = box.querySelectorAll(".stop");
-    var amostras = [], total = 0, marcos = [], extras = [];
-    var borda = document.createElementNS(NS, "path");
-    borda.setAttribute("class", "journey__edge");
-    svg.insertBefore(borda, road);
-
-    function f(p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); }
-    function seg(a, c1, c2, b) { return [a, c1, c2, b]; }
-    function lerp(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
-    function corte(s, t0, t1) { // trecho [t0,t1] de uma cúbica (de Casteljau)
-      function divide(s, t) {
-        var a = lerp(s[0], s[1], t), b = lerp(s[1], s[2], t), c = lerp(s[2], s[3], t);
-        var d = lerp(a, b, t), e = lerp(b, c, t), m = lerp(d, e, t);
-        return [[s[0], a, d, m], [m, e, c, s[3]]];
-      }
-      var dir = divide(s, t0)[1];
-      return divide(dir, (t1 - t0) / (1 - t0))[0];
-    }
-    function txt(lista) {
-      return lista.map(function (s, k) { return (k ? "" : "M" + f(s[0])) + " C" + f(s[1]) + " " + f(s[2]) + " " + f(s[3]); }).join("");
-    }
-    function el(tag, attrs, pai) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); (pai || svg).appendChild(e); return e; }
-    function medir(lista) { var t = el("path", { d: txt(lista) }); var L = t.getTotalLength(); t.remove(); return L; }
-
-    function montar() {
-      var b = box.getBoundingClientRect(), W = b.width, H = b.height;
-      var celular = W < 700;
-      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
-      extras.forEach(function (x) { x.g.remove(); }); extras = [];
-
-      var segs = [], lacos = [];
-      var cur = celular ? [22, -60] : [W + 160, -40], tan = celular ? [0, 1] : [-.8, .6]; // tangente de saída do ponto atual
-      function ate(p, tanChegada, k) { // curva até p, chegando com a direção tanChegada
-        // alcance das alças: considera também o deslocamento lateral, para curvas largas e suaves
-        var dist = Math.abs(p[1] - cur[1]) * (k || .55) + Math.abs(p[0] - cur[0]) * .08;
-        segs.push(seg(cur, [cur[0] + tan[0] * dist, cur[1] + tan[1] * dist], [p[0] - tanChegada[0] * dist, p[1] - tanChegada[1] * dist], p));
-        cur = p; tan = tanChegada;
-      }
-      var alvos = [];
-      var LACOS = []; // frentes com "voltinha" (ex.: [1, 4]); vazio = o caminho só faz curvas
-      [].forEach.call(stops, function (st, k) {
-        var r = st.getBoundingClientRect();
-        var y = r.top - b.top + r.height / 2;
-        alvos.push(y);
-        if (celular) { ate([22, y], [0, 1]); return; }
-        var esq = st.classList.contains("stop--left");
-        var x = esq ? W * .565 : W * .435; // o tubo serpenteia pelo corredor central, entre as duas colunas de texto
-        if (LACOS.indexOf(k) >= 0) {
-          // laço redondo: desce na diagonal até o cruzamento K, contorna 270° de um círculo e cruza K de novo a 90°
-          var s = esq ? 1 : -1, R = 108, C = [esq ? W * .74 : W * .26, Math.max(y, r.bottom - b.top - 30)]; // laço na altura do fim do texto: a saída na diagonal passa abaixo dele
-          var P = function (dx, dy) { return [C[0] + s * dx, C[1] + dy]; };
-          var K = P(-1.4142 * R, 0), A = P(-.7071 * R, .7071 * R), B = P(-.7071 * R, -.7071 * R);
-          var d1 = [s * .7071, .7071], d2 = [-s * .7071, .7071];
-          var linha = function (a, b) { return seg(a, lerp(a, b, 1 / 3), lerp(a, b, 2 / 3), b); };
-          var arco = function (t0, t1) {
-            var q = 4 / 3 * Math.tan((t1 - t0) / 4) * R;
-            var c0 = Math.cos(t0), s0 = Math.sin(t0), c1 = Math.cos(t1), s1 = Math.sin(t1);
-            return seg(P(R * c0, R * s0), P(R * c0 - q * s0, R * s0 + q * c0), P(R * c1 + q * s1, R * s1 - q * c1), P(R * c1, R * s1));
-          };
-          ate(K, d1);
-          segs.push(linha(K, A));
-          for (var q = 0; q < 3; q++) segs.push(arco((135 - 90 * q) * Math.PI / 180, (135 - 90 * (q + 1)) * Math.PI / 180));
-          segs.push(linha(B, K));
-          lacos.push(segs.length - 1); // índice da "volta" (B -> K)
-          cur = K; tan = d2;
-        } else {
-          ate([x, y], [0, 1]);
-        }
+  /* Entregas: linha do tempo — o dourado preenche a linha conforme a rolagem
+     e cada bolinha acende quando a linha chega no centro da frente (e fica acesa) */
+  document.querySelectorAll("[data-timeline]").forEach(function (tl) {
+    var track = tl.querySelector(".timeline__track"), fill = tl.querySelector(".timeline__fill");
+    var itens = [].slice.call(tl.querySelectorAll(".tl-item"));
+    if (reduz) { itens.forEach(function (it) { it.classList.add("is-on"); }); return; }
+    tl.classList.add("is-armed");
+    fill.style.transform = "scaleY(0)";
+    var alvo = 0, atual = 0, rodando = false;
+    function pintar() {
+      var t = track.getBoundingClientRect(), h = t.height || 1;
+      fill.style.transform = "scaleY(" + Math.min(1, atual / h).toFixed(4) + ")";
+      itens.forEach(function (it) {
+        if (it.classList.contains("is-on")) return;          // depois de acesa, fica acesa
+        var d = it.querySelector(".tl-item__dot").getBoundingClientRect();
+        if (atual >= d.top + d.height / 2 - t.top) it.classList.add("is-on");
       });
-      ate(celular ? [22, H + 80] : [W * .5, H + 160], [0, 1]);
-
-      road.setAttribute("d", txt(segs)); borda.setAttribute("d", txt(segs));
-      total = road.getTotalLength();
-      [road, borda].forEach(function (p) { p.style.strokeDasharray = total + " " + (total + 200); p.style.strokeDashoffset = reduz ? 0 : total; });
-
-      // sobreposição: fim da "volta" + começo do trecho seguinte por cima, com sombra mascarada no trecho de baixo
-      lacos.forEach(function (iv, n) {
-        var volta = segs[iv], depois = segs[iv + 1];
-        if (!depois) return;
-        var tO = Math.min(.5, 70 / medir([depois]));
-        var cima = [corte(volta, .4, 1), corte(depois, 0, tO)];
-        var inicio = medir(segs.slice(0, iv).concat([corte(volta, 0, .4)]));
-        // o trecho de cima é redesenhado com o contorno escuro, separando os dois "fios" no cruzamento
-        var g = el("g", {});
-        var cimaCurta = [corte(volta, .46, 1), corte(depois, 0, tO * .8)]; // contorno um pouco menor: a ponta fica escondida sob o dourado
-        var contorno = el("path", { d: txt(cimaCurta), class: "journey__edge journey__edge--corte" }, g);
-        var over = el("path", { d: txt(cima), class: "journey__over" }, g);
-        var len = over.getTotalLength();
-        over.style.strokeDasharray = len + " " + (len + 200); over.style.strokeDashoffset = reduz ? 0 : len;
-        // o contorno começa um pouco depois: mesmo desenho, deslocado
-        var desloc = medir([corte(volta, .4, .46)]), lenC = contorno.getTotalLength();
-        contorno.style.strokeDasharray = lenC + " " + (lenC + 200); contorno.style.strokeDashoffset = reduz ? 0 : lenC;
-        extras.push({ g: g, over: over, contorno: contorno, inicio: inicio, len: len, inicioC: inicio + desloc, lenC: lenC });
-      });
-
-      amostras = [];
-      for (var k = 0; k <= 900; k++) { var q = road.getPointAtLength(total * k / 900); amostras.push([total * k / 900, q.y]); }
-      marcos = alvos.map(function (y) {
-        for (var k = 0; k < amostras.length; k++) if (amostras[k][1] >= y - 60) return amostras[k][0];
-        return total;
-      });
-    }
-    function comprimentoNaAltura(y) {
-      if (!amostras.length || y <= amostras[0][1]) return 0;
-      for (var k = 1; k < amostras.length; k++) {
-        if (amostras[k][1] >= y && amostras[k - 1][1] < y) {
-          var a = amostras[k - 1], c = amostras[k], t = (y - a[1]) / ((c[1] - a[1]) || 1);
-          return a[0] + (c[0] - a[0]) * t;
-        }
-      }
-      return total;
-    }
-    montar();
-    if (reduz) return;
-    box.classList.add("is-armed");
-    window.addEventListener("resize", function () { montar(); pedir(); });
-    window.addEventListener("load", function () { montar(); pedir(); });
-
-    // o desenho segue a rolagem com uma leve suavização (sem "degraus" a cada giro da roda do mouse)
-    var alvoL = 0, atualL = 0, animando = false;
-    function pintar(L) {
-      road.style.strokeDashoffset = (total - L).toFixed(1); borda.style.strokeDashoffset = road.style.strokeDashoffset;
-      extras.forEach(function (x) {
-        x.over.style.strokeDashoffset = (x.len - Math.max(0, Math.min(x.len, L - x.inicio))).toFixed(1);
-        x.contorno.style.strokeDashoffset = (x.lenC - Math.max(0, Math.min(x.lenC, L - x.inicioC))).toFixed(1);
-      });
-      stops.forEach(function (st, k) { st.classList.toggle("is-on", L >= marcos[k]); });
     }
     function passo() {
-      atualL += (alvoL - atualL) * .085; // ~0,8 s para alcançar a rolagem
-      if (Math.abs(alvoL - atualL) < .5) { atualL = alvoL; animando = false; } else requestAnimationFrame(passo);
-      pintar(atualL);
+      atual += (alvo - atual) * .14;
+      if (Math.abs(alvo - atual) < .5) { atual = alvo; rodando = false; } else requestAnimationFrame(passo);
+      pintar();
     }
-    cena(box, function (r) {
-      // a ponta acompanha ~65% da altura da tela, proporcional ao avanço dentro da seção
-      alvoL = total * clamp((vh * .8 - r.top) / (r.height - vh * .2)); // começa com a seção a 80% da tela e termina no fim dela
-      if (!animando) { animando = true; requestAnimationFrame(passo); }
+    cena(tl, function () {
+      var t = track.getBoundingClientRect();
+      // a ponta da linha acompanha ~60% da altura da tela
+      alvo = Math.max(0, Math.min(t.height, vh * .6 - t.top));
+      if (!rodando) { rodando = true; requestAnimationFrame(passo); }
     });
   });
 
   /* O caminho "abre" na cor: círculo dourado cresce a partir da ponta do tubo e toma a seção seguinte */
   document.querySelectorAll("[data-open]").forEach(function (sec) {
-    var jb = document.querySelector("[data-journey]");
+    var jb = document.querySelector("[data-timeline] .timeline__track");
     sec.classList.add("is-scrub");
     if (reduz) { sec.style.setProperty("--p", 1); return; }
     cena(sec, function (r) {
       if (jb) {
         var j = jb.getBoundingClientRect();
-        var x = (j.width < 700 ? 22 : j.width * .5) + j.left - r.left;
+        var x = j.left + j.width / 2 - r.left;
         sec.style.setProperty("--ox", x.toFixed(1) + "px");
       }
       sec.style.setProperty("--p", entrada(r, .72, .12).toFixed(4));
