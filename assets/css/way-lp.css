@@ -642,8 +642,8 @@ html.lenis, html.lenis body { height: auto; }
 .final-cta__address a:hover { background: var(--gold-600); }
 @media (max-width: 760px) { .final-cta__map { aspect-ratio: 1 / 1; } .final-cta__address { flex-direction: column; align-items: flex-start; } }
 @media (max-width: 760px) {
-  /* no celular o desenho do hero é mais largo (o laço não "amassa") e a linha mais fina */
-  .hero .swoosh--hero { width: 260%; left: -95%; bottom: -24px; }
+  /* no celular a linha do hero é mais fina */
+  .hero .swoosh--hero { bottom: -24px; }
   .swoosh--hero path { stroke-width: 13px; }
   .swoosh--pains path { stroke-width: 16px; }
 }
