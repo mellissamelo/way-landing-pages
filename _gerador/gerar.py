@@ -85,12 +85,12 @@ def faq(itens):
 
 
 SITE_SERVICOS = [
-    ("Consultoria Comercial", "https://waygrp.com/gestao-comercial-e-de-vendas"),
-    ("Consultoria de Pessoas", "https://waygrp.com/gestao-de-pessoas"),
-    ("Consultoria Financeira", "https://waygrp.com/gestao-financeira"),
-    ("Consultoria Estratégica", "https://waygrp.com/gestao-estrategica"),
-    ("Consultoria de Processos", "https://waygrp.com/gestao-de-processos"),
-    ("Consultoria de Operações", "https://waygrp.com/operacao-e-industrial"),
+    ("Consultoria em Gestão Comercial", "https://waygrp.com/gestao-comercial-e-de-vendas"),
+    ("Consultoria em Gestão de Pessoas", "https://waygrp.com/gestao-de-pessoas"),
+    ("Consultoria em Gestão Financeira", "https://waygrp.com/gestao-financeira"),
+    ("Consultoria em Gestão Estratégica", "https://waygrp.com/gestao-estrategica"),
+    ("Consultoria em Gestão de Processos", "https://waygrp.com/gestao-de-processos"),
+    ("Consultoria em Gestão de Operações", "https://waygrp.com/operacao-e-industrial"),
 ]
 
 
@@ -109,7 +109,7 @@ def gerar():
         assert len(s["publico"]) == 3, s["slug"]
         assert s["entregas_h2"].startswith(NUM_EXTENSO[qtd]), f'{s["slug"]}: título de entregas não bate com {qtd} frentes'
         destaque, curto = HERO[s["slug"]]
-        titulo = f"Consultoria {destaque}"
+        titulo = f"Consultoria em Gestão {destaque}"
 
         campos = {
             "nome": s["nome"],
@@ -168,7 +168,7 @@ def gerar():
 def pagina_inicial():
     """Página inicial do site (index.html na raiz) com um link para cada consultoria."""
     links = SEP.join(
-        f'      <a class="card" href="{s["slug"]}/"><span>Consultoria</span><strong>{HERO[s["slug"]][0]}</strong></a>'
+        f'      <a class="card" href="{s["slug"]}/"><span>Consultoria em Gestão</span><strong>{HERO[s["slug"]][0]}</strong></a>'
         for s in SERVICOS
     )
     html = f"""<!doctype html>

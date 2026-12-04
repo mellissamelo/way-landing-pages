@@ -110,7 +110,7 @@
 
   /* ---------- Linhas douradas se desenhando ao aparecer ---------- */
   if (!reduz && "IntersectionObserver" in window) {
-    var paths = document.querySelectorAll(".swoosh:not(.swoosh--scrub) path");
+    var paths = document.querySelectorAll(".swoosh:not(.swoosh--scrub):not(.swoosh--hero) path");
     var ioLinha = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (e.isIntersecting) {
@@ -350,13 +350,44 @@
       });
     }
 
-    /* Linhas douradas que se desenham com a rolagem */
+    /* Linhas douradas: seguem a rolagem com suavização (mesmo "atraso" do caminho das frentes) */
+    function suave(aplicar) {
+      var alvo = 0, atual = 0, rodando = false;
+      function passo() {
+        atual += (alvo - atual) * .085;
+        if (Math.abs(alvo - atual) < .0005) { atual = alvo; rodando = false; } else requestAnimationFrame(passo);
+        aplicar(atual);
+      }
+      return function (v) { alvo = v; if (!rodando) { rodando = true; requestAnimationFrame(passo); } };
+    }
+
+    // seção 2: o tubo se desenha conforme a seção passa
     document.querySelectorAll(".swoosh--scrub path").forEach(function (p) {
       p.classList.remove("is-drawable", "is-drawn");
       p.setAttribute("pathLength", "1");
-      p.style.strokeDasharray = "1"; p.style.transition = "none";
-      cena(p.closest("svg"), function (r) { p.style.strokeDashoffset = (1 - entrada(r, 1.1, .35)).toFixed(4); });
+      p.style.strokeDasharray = "1 2"; p.style.strokeDashoffset = "1"; p.style.transition = "none";
+      var ir = suave(function (v) { p.style.strokeDashoffset = (1 - v).toFixed(4); });
+      cena(p.closest("svg"), function (r) { ir(entrada(r, 1, .25)); });
     });
+
+    // hero: o tubo se desenha ao abrir a página e, ao rolar, "escorre" para fora pela direita
+    var linhaHero = document.querySelector(".swoosh--hero path");
+    if (linhaHero) {
+      linhaHero.setAttribute("pathLength", "1");
+      linhaHero.style.strokeDasharray = "1 2"; linhaHero.style.strokeDashoffset = "1";
+      var desenho = 0, saida = 0;
+      var pintarHero = function () { linhaHero.style.strokeDashoffset = (1 - desenho - saida).toFixed(4); };
+      var t0 = null;
+      (function entra(t) {
+        if (t0 === null) t0 = t;
+        var k = Math.min(1, (t - t0 - 450) / 1700);          // começa depois do título
+        desenho = k <= 0 ? 0 : 1 - Math.pow(1 - k, 3);       // desacelera no fim
+        pintarHero();
+        if (k < 1) requestAnimationFrame(entra);
+      })(performance.now());
+      var sai = suave(function (v) { saida = v; pintarHero(); });
+      cena(document.querySelector(".hero"), function (r) { sai(clamp(-r.top / (r.height * .9))); });
+    }
 
     /* CTA final cresce ao chegar */
     var cta = document.querySelector(".final-cta");
@@ -376,6 +407,12 @@
   window.addEventListener("scroll", pedir, { passive: true });
   window.addEventListener("resize", pedir);
   rodar();
+
+  /* ---------- Mapa do CTA: ativa ao clicar, desativa ao sair ---------- */
+  document.querySelectorAll("[data-mapa]").forEach(function (m) {
+    m.addEventListener("click", function () { m.classList.add("is-active"); });
+    m.addEventListener("mouseleave", function () { m.classList.remove("is-active"); });
+  });
 
   /* ---------- Header com sombra ao rolar ---------- */
   var header = document.querySelector(".header");
