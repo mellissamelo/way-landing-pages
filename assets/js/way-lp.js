@@ -110,7 +110,7 @@
 
   /* ---------- Linhas douradas se desenhando ao aparecer ---------- */
   if (!reduz && "IntersectionObserver" in window) {
-    var paths = document.querySelectorAll(".swoosh:not(.swoosh--scrub):not(.swoosh--hero) path");
+    var paths = document.querySelectorAll(".swoosh:not(.swoosh--scrub) path");
     var ioLinha = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (e.isIntersecting) {
@@ -254,23 +254,6 @@
       var ir = suave(function (v) { p.style.strokeDashoffset = (1 - v).toFixed(4); });
       cena(p.closest("svg"), function (r) { ir(entrada(r, 1, .25)); });
     });
-
-    // hero: o tubo se desenha uma única vez ao abrir a página e depois fica completo, parado
-    var linhaHero = document.querySelector(".swoosh--hero path");
-    if (linhaHero) {
-      linhaHero.setAttribute("pathLength", "1");
-      linhaHero.style.strokeDasharray = "1 2"; linhaHero.style.strokeDashoffset = "1";
-      var desenho = 0;
-      var pintarHero = function () { linhaHero.style.strokeDashoffset = (1 - desenho).toFixed(4); };
-      var t0 = null;
-      (function entra(t) {
-        if (t0 === null) t0 = t;
-        var k = Math.min(1, (t - t0 - 450) / 1700);          // começa depois do título
-        desenho = k <= 0 ? 0 : 1 - Math.pow(1 - k, 3);       // desacelera no fim
-        pintarHero();
-        if (k < 1) requestAnimationFrame(entra);
-      })(performance.now());
-    }
 
     /* CTA final cresce ao chegar */
     var cta = document.querySelector(".final-cta");
