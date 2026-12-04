@@ -105,7 +105,6 @@ def gerar():
 
     for s in SERVICOS:
         qtd = len(s["entregas"])
-        assert len(s["passos"]) == 4, s["slug"]
         assert len(s["publico"]) == 3, s["slug"]
         assert s["entregas_h2"].startswith(NUM_EXTENSO[qtd]), f'{s["slug"]}: título de entregas não bate com {qtd} frentes'
         destaque, curto = HERO[s["slug"]]
@@ -122,8 +121,6 @@ def gerar():
             "youtube": s["youtube"],
             "whatsapp": WHATSAPP,
             "mensagem": s["mensagem"],
-            "hero_h1": s["hero_h1"],
-            "hero_lead": s["hero_lead"],
             "hero_cta": s["hero_cta"],
             "frentes_n": str(qtd),
             "frentes_qtd": str(qtd),
@@ -131,16 +128,10 @@ def gerar():
             "dores_p": s["dores_p"],
             "dores_itens": dores(s["dores"]),
             "dores_fecho": s["dores_fecho"],
-            "video_p": s["video_p"],
-            "video_pontos": lista(s["video_pontos"], "            "),
             "sobre_fim": s["sobre_fim"],
             "entregas_h2": s["entregas_h2"],
             "entregas_p": s["entregas_p"],
             "entregas_itens": entregas(s["entregas"]),
-            "metodo_passos": passos(s["passos"]),
-            "antes_h2": s["antes_h2"],
-            "antes_itens": lista(s["antes"], "              "),
-            "depois_itens": lista(s["depois"], "              "),
             "faq_itens": faq(s["faq"]),
             "final_h2": s["final_h2"],
             "final_p": s["final_p"],
