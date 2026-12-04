@@ -571,7 +571,7 @@ p { margin: 0 0 1em; }
 /* linha dourada grossa nas dores */
 .pains-section { position: relative; overflow: hidden; }
 .pains-section > .container { position: relative; z-index: 2; }
-.swoosh--pains { right: 0; top: 0; width: 34%; height: 100%; opacity: 1; }
+.swoosh--pains { right: 0; top: 0; width: 34%; height: 100%; opacity: .55; }
 
 /* time: círculo marinho que cresce e toma a seção */
 .team-section.is-scrub { background: var(--bg-soft); position: relative; isolation: isolate; }
@@ -721,5 +721,4 @@ html.lenis, html.lenis body { height: auto; }
   /* no celular o desenho do hero é mais largo (o laço não "amassa") e a linha mais fina */
   .hero .swoosh--hero { width: 260%; left: -95%; bottom: -24px; }
   .swoosh--hero path { stroke-width: 13px; }
-  .swoosh--pains path { stroke-width: 16px; }
 }

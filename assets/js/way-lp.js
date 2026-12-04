@@ -350,24 +350,12 @@
       });
     }
 
-    /* Linhas douradas: seguem a rolagem com suavização (mesmo "atraso" do caminho das frentes) */
-    function suave(aplicar) {
-      var alvo = 0, atual = 0, rodando = false;
-      function passo() {
-        atual += (alvo - atual) * .085;
-        if (Math.abs(alvo - atual) < .0005) { atual = alvo; rodando = false; } else requestAnimationFrame(passo);
-        aplicar(atual);
-      }
-      return function (v) { alvo = v; if (!rodando) { rodando = true; requestAnimationFrame(passo); } };
-    }
-
-    // seção 2: o tubo se desenha conforme a seção passa
+    /* Linhas douradas que se desenham com a rolagem */
     document.querySelectorAll(".swoosh--scrub path").forEach(function (p) {
       p.classList.remove("is-drawable", "is-drawn");
       p.setAttribute("pathLength", "1");
-      p.style.strokeDasharray = "1 2"; p.style.strokeDashoffset = "1"; p.style.transition = "none";
-      var ir = suave(function (v) { p.style.strokeDashoffset = (1 - v).toFixed(4); });
-      cena(p.closest("svg"), function (r) { ir(entrada(r, 1, .25)); });
+      p.style.strokeDasharray = "1"; p.style.transition = "none";
+      cena(p.closest("svg"), function (r) { p.style.strokeDashoffset = (1 - entrada(r, 1.1, .35)).toFixed(4); });
     });
 
     // hero: o tubo se desenha uma única vez ao abrir a página e depois fica completo, parado
