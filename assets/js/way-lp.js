@@ -370,13 +370,13 @@
       cena(p.closest("svg"), function (r) { ir(entrada(r, 1, .25)); });
     });
 
-    // hero: o tubo se desenha ao abrir a página e, ao rolar, "escorre" para fora pela direita
+    // hero: o tubo se desenha uma única vez ao abrir a página e depois fica completo, parado
     var linhaHero = document.querySelector(".swoosh--hero path");
     if (linhaHero) {
       linhaHero.setAttribute("pathLength", "1");
       linhaHero.style.strokeDasharray = "1 2"; linhaHero.style.strokeDashoffset = "1";
-      var desenho = 0, saida = 0;
-      var pintarHero = function () { linhaHero.style.strokeDashoffset = (1 - desenho - saida).toFixed(4); };
+      var desenho = 0;
+      var pintarHero = function () { linhaHero.style.strokeDashoffset = (1 - desenho).toFixed(4); };
       var t0 = null;
       (function entra(t) {
         if (t0 === null) t0 = t;
@@ -385,8 +385,6 @@
         pintarHero();
         if (k < 1) requestAnimationFrame(entra);
       })(performance.now());
-      var sai = suave(function (v) { saida = v; pintarHero(); });
-      cena(document.querySelector(".hero"), function (r) { sai(clamp(-r.top / (r.height * .9))); });
     }
 
     /* CTA final cresce ao chegar */
